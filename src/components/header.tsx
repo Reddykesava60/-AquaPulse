@@ -61,7 +61,7 @@ export default function Header() {
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Droplets className="h-6 w-6 text-primary" />
             <span className="hidden font-bold sm:inline-block font-headline">
-              AquaMeasure
+              Aqua Pulse
             </span>
           </Link>
           <nav className="flex items-center space-x-6 text-sm font-medium">
@@ -75,7 +75,7 @@ export default function Header() {
           <div className="flex items-center gap-2 md:hidden">
             <Link href="/" className="flex items-center space-x-2">
               <Droplets className="h-6 w-6 text-primary" />
-              <span className="font-bold font-headline">AquaMeasure</span>
+              <span className="font-bold font-headline">Aqua Pulse</span>
             </Link>
           </div>
           
@@ -135,7 +135,7 @@ export default function Header() {
               <div className="p-4">
                 <Link href="/" className="mb-8 flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                   <Droplets className="h-6 w-6 text-primary" />
-                  <span className="font-bold font-headline">AquaMeasure</span>
+                  <span className="font-bold font-headline">Aqua Pulse</span>
                 </Link>
                 <nav className="grid gap-2 text-lg font-medium">
                   {NAV_ITEMS.map((item) => (

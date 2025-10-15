@@ -8,7 +8,7 @@ import { FirebaseClientProvider } from "@/firebase/client-provider";
 import MobileFrame from "@/components/mobile-frame";
 
 export const metadata: Metadata = {
-  title: "AquaMeasure",
+  title: "Aqua Pulse",
   description: "Water level monitoring and data acquisition.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };

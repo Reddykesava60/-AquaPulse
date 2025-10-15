@@ -1,3 +1,4 @@
+'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +11,7 @@ export default function Home() {
         <div className="flex flex-col items-center text-center">
           <Droplets className="h-16 w-16 text-primary mb-4" />
           <h1 className="font-headline text-4xl sm:text-5xl md:text-6xl font-bold tracking-tighter">
-            Welcome to AquaMeasure
+            Welcome to Aqua Pulse
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
             Your community-driven platform for monitoring river health. Contribute data, view real-time readings, and help protect our waterways.
