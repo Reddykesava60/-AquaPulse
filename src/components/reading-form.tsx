@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef, useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Camera, QrCode, MapPin, AlertTriangle, Ruler, Clock, Loader2, CheckCircle } from "lucide-react";
+import { Camera, QrCode, MapPin, AlertTriangle, Ruler, Clock, Loader2, CheckCircle, ChevronDown, ChevronUp } from "lucide-react";
 
 import { submitReading } from "@/app/actions";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Separator } from "./ui/separator";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+
 
 const initialState = { message: null, errors: {}, success: false };
 
@@ -47,8 +49,12 @@ export default function ReadingForm() {
   const [isOutsideZone, setIsOutsideZone] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [timestamp, setTimestamp] = useState<Date | null>(null);
+  const [isClient, setIsClient] = useState(false);
+  const [showManualLocation, setShowManualLocation] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+    // This effect runs only once on the client.
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -65,11 +71,13 @@ export default function ReadingForm() {
         },
         (error) => {
           setLocationError(error.message);
+          setShowManualLocation(true); // Show manual fields on error
           setIsOutsideZone(true); // Assume outside zone if location fails
         }
       );
     } else {
       setLocationError("Geolocation is not supported by this browser.");
+      setShowManualLocation(true); // Show manual fields if not supported
       setIsOutsideZone(true);
     }
 
@@ -128,7 +136,7 @@ export default function ReadingForm() {
               <AlertTriangle className="h-4 w-4" />
               <AlertTitle>Location Warning</AlertTitle>
               <AlertDescription>
-                {locationError || "You appear to be outside the designated monitoring zone. Please ensure you are at the correct site."}
+                {locationError || "You appear to be outside the designated monitoring zone. Please ensure you are at the correct site or enter coordinates manually."}
               </AlertDescription>
             </Alert>
           )}
@@ -177,24 +185,53 @@ export default function ReadingForm() {
 
           <Separator />
           
-          <div className="space-y-3 text-sm text-muted-foreground">
-             <h3 className="font-medium text-foreground">Metadata (Auto-captured)</h3>
-             <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-accent" />
-                <span>Timestamp: {timestamp ? timestamp.toLocaleString() : 'Loading...'}</span>
-             </div>
-             <div className="flex items-center">
-                <MapPin className="h-4 w-4 mr-2 text-accent" />
-                {location ? (
-                    <span>Location: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
-                ) : (
-                    <span>Acquiring location...</span>
-                )}
-             </div>
-          </div>
+          <Collapsible open={showManualLocation} onOpenChange={setShowManualLocation}>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <div className="flex items-center justify-between">
+                <h3 className="font-medium text-foreground">Metadata</h3>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="sm" className="w-auto">
+                    {showManualLocation ? 'Hide' : 'Manual Location'}
+                    {showManualLocation ? <ChevronUp className="h-4 w-4 ml-2" /> : <ChevronDown className="h-4 w-4 ml-2" />}
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
+
+              <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2 text-accent" />
+                  <span>Timestamp: {isClient && timestamp ? timestamp.toLocaleString() : 'Loading...'}</span>
+              </div>
+              <div className="flex items-center">
+                  <MapPin className="h-4 w-4 mr-2 text-accent" />
+                  {location && !showManualLocation ? (
+                      <span>Location: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}</span>
+                  ) : (
+                    <span>{locationError ? 'Location unavailable' : 'Acquiring location...'}</span>
+                  )}
+              </div>
+            </div>
+
+            <CollapsibleContent className="space-y-4 pt-4">
+              <p className="text-sm text-muted-foreground">
+                Enter the coordinates manually if auto-detection fails or is inaccurate.
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="latitude">Latitude</Label>
+                  <Input id="latitude" name="latitude" type="number" step="any" placeholder="e.g., 34.0522" defaultValue={location?.lat} required={showManualLocation} />
+                  {state?.errors?.latitude && <p className="text-sm text-destructive">{state.errors.latitude[0]}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="longitude">Longitude</Label>
+                  <Input id="longitude" name="longitude" type="number" step="any" placeholder="e.g., -118.2437" defaultValue={location?.lng} required={showManualLocation}/>
+                  {state?.errors?.longitude && <p className="text-sm text-destructive">{state.errors.longitude[0]}</p>}
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
           
           <input type="hidden" name="timestamp" value={timestamp ? timestamp.toISOString() : ''} />
-          {location && (
+          {location && !showManualLocation && (
               <>
                   <input type="hidden" name="latitude" value={location.lat} />
                   <input type="hidden" name="longitude" value={location.lng} />
