@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "water-gauge-1",
+      "description": "A water level gauge post in a river, used for measurement.",
+      "imageUrl": "https://picsum.photos/seed/gauge1/800/600",
+      "imageHint": "water gauge"
+    },
+    {
+      "id": "user-avatar-1",
+      "description": "Placeholder for a user avatar.",
+      "imageUrl": "https://picsum.photos/seed/avatar1/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "Placeholder for a second user avatar.",
+      "imageUrl": "https://picsum.photos/seed/avatar2/100/100",
+      "imageHint": "woman face"
+    }
+  ]
 }

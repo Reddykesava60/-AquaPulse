@@ -1,0 +1,53 @@
+"use server";
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+
+const readingSchema = z.object({
+  siteId: z.string().min(1, "Site ID is required."),
+  waterLevel: z.coerce.number().min(0, "Water level must be a positive number."),
+  latitude: z.coerce.number(),
+  longitude: z.coerce.number(),
+  timestamp: z.coerce.date(),
+  image: z.instanceof(File).refine(file => file.size > 0, "An image is required."),
+});
+
+export async function submitReading(prevState: any, formData: FormData) {
+  const validatedFields = readingSchema.safeParse({
+    siteId: formData.get("siteId"),
+    waterLevel: formData.get("waterLevel"),
+    latitude: formData.get("latitude"),
+    longitude: formData.get("longitude"),
+    timestamp: formData.get("timestamp"),
+    image: formData.get("image"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      message: "Invalid form data. Please check your inputs.",
+      errors: validatedFields.error.flatten().fieldErrors,
+      success: false,
+    };
+  }
+  
+  // Simulate database submission and image upload
+  console.log("Submitting reading to the database:", {
+    ...validatedFields.data,
+    image: {
+      name: validatedFields.data.image.name,
+      size: validatedFields.data.image.size,
+      type: validatedFields.data.image.type,
+    },
+  });
+  
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  console.log("Submission successful!");
+
+  revalidatePath("/dashboard");
+  
+  return {
+    message: `Successfully submitted reading for Site ID: ${validatedFields.data.siteId}.`,
+    success: true,
+  };
+}
