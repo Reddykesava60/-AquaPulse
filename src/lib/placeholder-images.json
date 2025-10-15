@@ -7,6 +7,18 @@
       "imageHint": "water gauge"
     },
     {
+      "id": "water-gauge-2",
+      "description": "A water level gauge post in a river, used for measurement.",
+      "imageUrl": "https://picsum.photos/seed/gauge2/800/600",
+      "imageHint": "river level"
+    },
+    {
+      "id": "water-gauge-3",
+      "description": "A water level gauge post in a river, used for measurement.",
+      "imageUrl": "https://picsum.photos/seed/gauge3/800/600",
+      "imageHint": "water measurement"
+    },
+    {
       "id": "user-avatar-1",
       "description": "Placeholder for a user avatar.",
       "imageUrl": "https://picsum.photos/seed/avatar1/100/100",
@@ -17,6 +29,18 @@
       "description": "Placeholder for a second user avatar.",
       "imageUrl": "https://picsum.photos/seed/avatar2/100/100",
       "imageHint": "woman face"
+    },
+    {
+      "id": "user-avatar-3",
+      "description": "Placeholder for a third user avatar.",
+      "imageUrl": "https://picsum.photos/seed/avatar3/100/100",
+      "imageHint": "man smiling"
+    },
+    {
+      "id": "user-avatar-4",
+      "description": "Placeholder for a fourth user avatar.",
+      "imageUrl": "https://picsum.photos/seed/avatar4/100/100",
+      "imageHint": "professional headshot"
     }
   ]
 }

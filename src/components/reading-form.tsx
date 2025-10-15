@@ -82,9 +82,13 @@ export default function ReadingForm() {
     }
 
     // Set initial timestamp and start timer
-    setTimestamp(new Date());
     const timer = setInterval(() => setTimestamp(new Date()), 1000);
     return () => clearInterval(timer);
+  }, []);
+  
+  useEffect(() => {
+    // This effect ensures the timestamp is only set on the client after hydration
+    setTimestamp(new Date());
   }, []);
 
   useEffect(() => {
@@ -125,7 +129,7 @@ export default function ReadingForm() {
     }
   };
 
-  const defaultGaugeImage = PlaceHolderImages.find(p => p.id === 'water-gauge-1');
+  const defaultGaugeImage = PlaceHolderImages.find(p => p.id === 'water-gauge-2');
 
   return (
     <Card className="w-full">

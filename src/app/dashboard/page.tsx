@@ -22,7 +22,7 @@ const mockReadings: WaterReading[] = [
     timestamp: new Date("2024-07-29T11:05:00Z"),
     latitude: 34.0600,
     longitude: -118.2500,
-    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-1')?.imageUrl || '',
+    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-2')?.imageUrl || '',
     status: "Pending",
     userName: "Bob Williams",
     userAvatar: PlaceHolderImages.find(p => p.id === 'user-avatar-2')?.imageUrl || ''
@@ -34,7 +34,7 @@ const mockReadings: WaterReading[] = [
     timestamp: new Date("2024-07-28T10:35:00Z"),
     latitude: 34.0522,
     longitude: -118.2437,
-    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-1')?.imageUrl || '',
+    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-3')?.imageUrl || '',
     status: "Verified",
     userName: "Alice Johnson",
     userAvatar: PlaceHolderImages.find(p => p.id === 'user-avatar-1')?.imageUrl || ''
@@ -49,8 +49,32 @@ const mockReadings: WaterReading[] = [
     imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-1')?.imageUrl || '',
     status: "Rejected",
     userName: "Charlie Brown",
-    userAvatar: ""
+    userAvatar: PlaceHolderImages.find(p => p.id === 'user-avatar-3')?.imageUrl || ''
   },
+  {
+    id: "rec_5",
+    siteId: "SITE-456",
+    waterLevel: 3.15,
+    timestamp: new Date("2024-07-28T11:10:00Z"),
+    latitude: 34.0600,
+    longitude: -118.2500,
+    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-2')?.imageUrl || '',
+    status: "Verified",
+    userName: "Diana Prince",
+    userAvatar: PlaceHolderImages.find(p => p.id === 'user-avatar-4')?.imageUrl || ''
+  },
+  {
+    id: "rec_6",
+    siteId: "SITE-123",
+    waterLevel: 2.6,
+    timestamp: new Date("2024-07-30T10:30:00Z"),
+    latitude: 34.0522,
+    longitude: -118.2437,
+    imageUrl: PlaceHolderImages.find(p => p.id === 'water-gauge-3')?.imageUrl || '',
+    status: "Pending",
+    userName: "Bob Williams",
+    userAvatar: PlaceHolderImages.find(p => p.id === 'user-avatar-2')?.imageUrl || ''
+  }
 ];
 
 
