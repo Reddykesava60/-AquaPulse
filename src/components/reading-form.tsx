@@ -46,7 +46,7 @@ export default function ReadingForm() {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isOutsideZone, setIsOutsideZone] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [timestamp, setTimestamp] = useState(new Date());
+  const [timestamp, setTimestamp] = useState<Date | null>(null);
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -73,6 +73,8 @@ export default function ReadingForm() {
       setIsOutsideZone(true);
     }
 
+    // Set initial timestamp and start timer
+    setTimestamp(new Date());
     const timer = setInterval(() => setTimestamp(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
@@ -179,7 +181,7 @@ export default function ReadingForm() {
              <h3 className="font-medium text-foreground">Metadata (Auto-captured)</h3>
              <div className="flex items-center">
                 <Clock className="h-4 w-4 mr-2 text-accent" />
-                <span>Timestamp: {timestamp.toLocaleString()}</span>
+                <span>Timestamp: {timestamp ? timestamp.toLocaleString() : 'Loading...'}</span>
              </div>
              <div className="flex items-center">
                 <MapPin className="h-4 w-4 mr-2 text-accent" />
@@ -191,7 +193,7 @@ export default function ReadingForm() {
              </div>
           </div>
           
-          <input type="hidden" name="timestamp" value={timestamp.toISOString()} />
+          <input type="hidden" name="timestamp" value={timestamp ? timestamp.toISOString() : ''} />
           {location && (
               <>
                   <input type="hidden" name="latitude" value={location.lat} />
