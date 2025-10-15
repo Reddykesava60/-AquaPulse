@@ -28,7 +28,7 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow flex flex-col justify-end">
-             <Link href="/submit-reading" passHref>
+             <Link href="/submit-reading/official" passHref>
                 <Button className="w-full justify-between">
                   Official Upload
                   <ArrowRight className="h-4 w-4" />
@@ -48,7 +48,7 @@ export default function Home() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow flex flex-col justify-end">
-            <Link href="/submit-reading" passHref>
+            <Link href="/submit-reading/community" passHref>
                 <Button variant="secondary" className="w-full justify-between">
                   Community Upload
                   <ArrowRight className="h-4 w-4" />
