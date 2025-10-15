@@ -39,6 +39,7 @@ import {
 import { Input } from "../ui/input";
 import { Card, CardContent } from "../ui/card";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 type ReadingsTableProps = {
   readings: WaterReading[];
@@ -53,6 +54,22 @@ const statusConfig = {
 export default function ReadingsTable({ readings }: ReadingsTableProps) {
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterSiteId, setFilterSiteId] = useState("");
+  const { toast } = useToast();
+
+  const handleVerify = (readingId: string) => {
+    toast({
+      title: "Reading Verified",
+      description: `Reading ${readingId} has been marked as verified.`,
+    });
+  };
+
+  const handleReject = (readingId: string) => {
+    toast({
+      variant: "destructive",
+      title: "Reading Rejected",
+      description: `Reading ${readingId} has been rejected.`,
+    });
+  };
 
   const filteredReadings = readings
     .filter((reading) => filterStatus === "all" || reading.status === filterStatus)
@@ -97,7 +114,6 @@ export default function ReadingsTable({ readings }: ReadingsTableProps) {
           <TableBody>
             {filteredReadings.map((reading) => {
               const StatusIcon = statusConfig[reading.status].icon;
-              const statusColor = statusConfig[reading.status].color;
 
               return (
                 <TableRow key={reading.id}>
@@ -140,8 +156,8 @@ export default function ReadingsTable({ readings }: ReadingsTableProps) {
                           <DialogTrigger asChild>
                             <DropdownMenuItem>View Details</DropdownMenuItem>
                           </DialogTrigger>
-                          <DropdownMenuItem>Verify Reading</DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-500">Reject Reading</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleVerify(reading.id)}>Verify Reading</DropdownMenuItem>
+                          <DropdownMenuItem className="text-red-500" onClick={() => handleReject(reading.id)}>Reject Reading</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
 
