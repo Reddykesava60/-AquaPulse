@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Droplets, Home } from 'lucide-react';
+import { Droplets, Home, ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Header from './header';
 
@@ -21,7 +21,6 @@ const PhoneHomeScreen = ({ onOpenApp }: { onOpenApp: () => void }) => (
     </div>
     {/* Phone Dock */}
     <div className="w-full bg-gray-500/30 backdrop-blur-md rounded-2xl p-2 flex justify-center items-center">
-      {/* Back to Home Screen button */}
        <button onClick={onOpenApp} className="w-12 h-12 flex items-center justify-center text-white" title="Go to app">
           <Home className="w-6 h-6" />
       </button>
@@ -31,6 +30,7 @@ const PhoneHomeScreen = ({ onOpenApp }: { onOpenApp: () => void }) => (
 
 export default function MobileFrame({ children }: { children: React.ReactNode }) {
   const [appOpen, setAppOpen] = useState(true); // Default to app being open
+  const router = useRouter();
 
   const handleOpenApp = () => {
     setAppOpen(true);
@@ -38,6 +38,10 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
   
   const handleCloseApp = () => {
      setAppOpen(false);
+  };
+  
+  const handleGoBack = () => {
+    router.back();
   };
 
   return (
@@ -58,9 +62,16 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
                 <div className="relative flex min-h-full flex-col">
                   <Header />
                   <main className="flex-1 flex flex-col">{children}</main>
-                  {/* Fake phone home button overlay */}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex justify-center items-center w-full">
-                    <button onClick={handleCloseApp} className="w-24 h-1.5 bg-gray-400 rounded-full hover:bg-gray-200 transition-colors" title="Go to phone home screen"></button>
+                  {/* Fake phone home/back button overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 h-8 bg-background/80 backdrop-blur-sm flex justify-center items-center">
+                    <div className="w-40 h-1.5 bg-gray-400/50 rounded-full flex justify-between items-center px-4">
+                       <button onClick={handleGoBack} className="text-gray-600 hover:text-gray-900" title="Go back">
+                         <ArrowLeft className="w-4 h-4" />
+                       </button>
+                        <button onClick={handleCloseApp} className="text-gray-600 hover:text-gray-900" title="Go to phone home screen">
+                         <Home className="w-4 h-4" />
+                       </button>
+                    </div>
                   </div>
                 </div>
             ) : (
