@@ -5,13 +5,13 @@ import { useEffect, useState, useRef } from "react";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Camera, QrCode, MapPin, AlertTriangle, Ruler, Clock, Loader2, CheckCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { Camera, QrCode, MapPin, AlertTriangle, Clock, Loader2, ChevronDown, ChevronUp } from "lucide-react";
 
 import { submitReading } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -68,6 +68,7 @@ export default function ReadingForm() {
             longitude > ALLOWED_ZONE.maxLng
           ) {
             setIsOutsideZone(true);
+            setShowManualLocation(true); // Automatically show manual if outside zone
           }
         },
         (error) => {
@@ -150,7 +151,7 @@ export default function ReadingForm() {
           <div className="space-y-2">
             <Label htmlFor="siteId">Site ID</Label>
             <div className="flex gap-2">
-              <Input id="siteId" name="siteId" placeholder="e.g., SITE-123" required aria-describedby={state?.errors?.siteId ? "siteId-error" : undefined} />
+              <Input id="siteId" name="siteId" placeholder="e.g., SITE-123" aria-describedby={state?.errors?.siteId ? "siteId-error" : undefined} />
               <Button type="button" variant="outline" onClick={handleScanQr}>
                 <QrCode className="mr-2 h-4 w-4" /> Scan
               </Button>
@@ -168,7 +169,7 @@ export default function ReadingForm() {
                     defaultGaugeImage && <Image src={defaultGaugeImage.imageUrl} data-ai-hint={defaultGaugeImage.imageHint} alt="Default gauge placeholder" width={400} height={300} className="object-cover h-full w-full opacity-30" />
                 )}
             </div>
-            <Input id="image" name="image" type="file" accept="image/*" capture="environment" required onChange={handleImageChange} className="hidden" />
+            <Input id="image" name="image" type="file" accept="image/*" capture="environment" onChange={handleImageChange} className="hidden" />
             <div className="flex gap-2">
                 <Button type="button" variant="secondary" className="w-full" onClick={() => document.getElementById('image')?.click()}>
                     <Camera className="mr-2 h-4 w-4" /> Use Camera
@@ -216,12 +217,12 @@ export default function ReadingForm() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="latitude">Latitude</Label>
-                  <Input id="latitude" name="latitude" type="number" step="any" placeholder="e.g., 34.0522" defaultValue={location?.lat} required={showManualLocation} />
+                  <Input id="latitude" name="latitude" type="number" step="any" placeholder="e.g., 34.0522" defaultValue={location?.lat} />
                   {state?.errors?.latitude && <p className="text-sm text-destructive">{state.errors.latitude[0]}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="longitude">Longitude</Label>
-                  <Input id="longitude" name="longitude" type="number" step="any" placeholder="e.g., -118.2437" defaultValue={location?.lng} required={showManualLocation}/>
+                  <Input id="longitude" name="longitude" type="number" step="any" placeholder="e.g., -118.2437" defaultValue={location?.lng} />
                   {state?.errors?.longitude && <p className="text-sm text-destructive">{state.errors.longitude[0]}</p>}
                 </div>
               </div>
