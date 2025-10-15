@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState, useRef, useActionState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { Camera, QrCode, MapPin, AlertTriangle, Ruler, Clock, Loader2, CheckCircle, ChevronDown, ChevronUp } from "lucide-react";
@@ -80,16 +81,17 @@ export default function ReadingForm() {
       setShowManualLocation(true); // Show manual fields if not supported
       setIsOutsideZone(true);
     }
-
-    // Set initial timestamp and start timer
-    const timer = setInterval(() => setTimestamp(new Date()), 1000);
-    return () => clearInterval(timer);
   }, []);
   
   useEffect(() => {
+    // Set initial timestamp and start timer
+    const timer = setInterval(() => setTimestamp(new Date()), 1000);
     // This effect ensures the timestamp is only set on the client after hydration
-    setTimestamp(new Date());
-  }, []);
+    if(!timestamp) {
+        setTimestamp(new Date());
+    }
+    return () => clearInterval(timer);
+  }, [timestamp]);
 
   useEffect(() => {
     if (state.success) {
@@ -157,16 +159,8 @@ export default function ReadingForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="waterLevel">Water Level (in meters)</Label>
-            <div className="relative">
-                <Ruler className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="waterLevel" name="waterLevel" type="number" step="0.01" placeholder="e.g., 2.54" required className="pl-9" aria-describedby={state?.errors?.waterLevel ? "waterLevel-error" : undefined} />
-            </div>
-            {state?.errors?.waterLevel && <p id="waterLevel-error" className="text-sm text-destructive">{state.errors.waterLevel[0]}</p>}
-          </div>
-
-          <div className="space-y-2">
             <Label htmlFor="image">Gauge Photo</Label>
+            <CardDescription>The water level will be automatically detected from the uploaded image.</CardDescription>
             <div className="aspect-video w-full rounded-md border-2 border-dashed bg-muted flex items-center justify-center overflow-hidden">
                 {imagePreview ? (
                     <Image src={imagePreview} alt="Gauge preview" width={400} height={300} className="object-cover h-full w-full" />

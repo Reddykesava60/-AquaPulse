@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache";
 
 const readingSchema = z.object({
   siteId: z.string().min(1, "Site ID is required."),
-  waterLevel: z.coerce.number().min(0, "Water level must be a positive number."),
   latitude: z.coerce.number(),
   longitude: z.coerce.number(),
   timestamp: z.coerce.date(),
@@ -17,7 +16,6 @@ export async function submitReading(prevState: any, formData: FormData) {
   try {
     const validatedFields = readingSchema.safeParse({
       siteId: formData.get("siteId"),
-      waterLevel: formData.get("waterLevel"),
       latitude: formData.get("latitude"),
       longitude: formData.get("longitude"),
       timestamp: formData.get("timestamp"),
@@ -32,9 +30,13 @@ export async function submitReading(prevState: any, formData: FormData) {
       };
     }
     
+    // Simulate AI/OCR processing of the image to get water level
+    const simulatedWaterLevel = parseFloat((Math.random() * 5 + 1).toFixed(2));
+
     // Simulate database submission and image upload
     console.log("Submitting reading to the database:", {
       ...validatedFields.data,
+      waterLevel: simulatedWaterLevel, // Add simulated water level
       image: {
         name: validatedFields.data.image.name,
         size: validatedFields.data.image.size,
@@ -49,7 +51,7 @@ export async function submitReading(prevState: any, formData: FormData) {
     revalidatePath("/dashboard");
     
     return {
-      message: `Successfully submitted reading for Site ID: ${validatedFields.data.siteId}.`,
+      message: `Successfully submitted reading for Site ID: ${validatedFields.data.siteId}. Detected water level: ${simulatedWaterLevel}m.`,
       success: true,
       errors: {},
     };
