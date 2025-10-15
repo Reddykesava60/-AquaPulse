@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Droplets, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Header from './header';
 
 // Represents the phone's home screen
 const PhoneHomeScreen = ({ onOpenApp }: { onOpenApp: () => void }) => (
@@ -21,31 +22,20 @@ const PhoneHomeScreen = ({ onOpenApp }: { onOpenApp: () => void }) => (
     {/* Phone Dock */}
     <div className="w-full bg-gray-500/30 backdrop-blur-md rounded-2xl p-2 flex justify-center items-center">
       {/* Back to Home Screen button */}
-      <Link href="/">
-        <button className="w-12 h-12 flex items-center justify-center text-white" title="Go to phone home screen">
+       <button onClick={onOpenApp} className="w-12 h-12 flex items-center justify-center text-white" title="Go to app">
           <Home className="w-6 h-6" />
-        </button>
-      </Link>
+      </button>
     </div>
   </div>
 );
 
 export default function MobileFrame({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [appOpen, setAppOpen] = useState(false);
-  const isHomePage = pathname === '/';
+  const [appOpen, setAppOpen] = useState(true); // Default to app being open
 
-  // The mobile frame is only shown on the home page route.
-  if (!isHomePage) {
-    return <>{children}</>;
-  }
-
-  // When the app "launches", we set appOpen to true to render the app content.
   const handleOpenApp = () => {
     setAppOpen(true);
   };
   
-  // When the user clicks the "phone home button" we show the app grid again
   const handleCloseApp = () => {
      setAppOpen(false);
   };
