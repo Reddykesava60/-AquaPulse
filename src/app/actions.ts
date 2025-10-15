@@ -14,12 +14,16 @@ const readingSchema = z.object({
 
 export async function submitReading(prevState: any, formData: FormData) {
   try {
+    const imageFile = formData.get("image") as File;
+    const uploadFile = formData.get("image-upload") as File;
+    const submittedImage = imageFile && imageFile.size > 0 ? imageFile : uploadFile;
+
     const validatedFields = readingSchema.safeParse({
       siteId: formData.get("siteId"),
       latitude: formData.get("latitude"),
       longitude: formData.get("longitude"),
       timestamp: formData.get("timestamp"),
-      image: formData.get("image"),
+      image: submittedImage,
     });
 
     if (!validatedFields.success) {
