@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the AquaMeasure application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "role": {
+          "type": "string",
+          "description": "User's role (e.g., field personnel, supervisor, analyst)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "role"
+      ]
+    },
+    "RiverSite": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RiverSite",
+      "type": "object",
+      "description": "Represents a river monitoring site.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the river site."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the river site."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the river site."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the river site."
+        },
+        "qrCode": {
+          "type": "string",
+          "description": "QR code associated with the site for validation."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "WaterReading": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WaterReading",
+      "type": "object",
+      "description": "Represents a water level reading at a specific site and time.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the water reading."
+        },
+        "riverSiteId": {
+          "type": "string",
+          "description": "Reference to RiverSite. (Relationship: RiverSite 1:N WaterReading)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WaterReading)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the reading.",
+          "format": "date-time"
+        },
+        "waterLevel": {
+          "type": "number",
+          "description": "Water level at the time of the reading."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL of the photo taken at the time of the reading.",
+          "format": "uri"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude of the reading."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude of the reading."
+        },
+        "observation": {
+          "type": "string",
+          "description": "User's observation or comments about the reading."
+        }
+      },
+      "required": [
+        "id",
+        "riverSiteId",
+        "userId",
+        "timestamp",
+        "waterLevel",
+        "photoUrl",
+        "latitude",
+        "longitude"
+      ]
+    },
+    "Alert": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Alert",
+      "type": "object",
+      "description": "Represents an alert triggered based on water level readings or other criteria.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the alert."
+        },
+        "riverSiteId": {
+          "type": "string",
+          "description": "Reference to RiverSite. (Relationship: RiverSite 1:N Alert)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the alert was triggered.",
+          "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of alert (e.g., high water level, skipped reading)."
+        },
+        "message": {
+          "type": "string",
+          "description": "Description of the alert."
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "Indicates whether the alert has been resolved."
+        }
+      },
+      "required": [
+        "id",
+        "riverSiteId",
+        "timestamp",
+        "type",
+        "message",
+        "resolved"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership ensures only the user can read/write their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/river_sites/{riverSiteId}",
+        "definition": {
+          "entityName": "RiverSite",
+          "schema": {
+            "$ref": "#/backend/entities/RiverSite"
+          },
+          "description": "Stores information about river monitoring sites.",
+          "params": [
+            {
+              "name": "riverSiteId",
+              "description": "The unique identifier of the river site."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/river_sites/{riverSiteId}/readings/{readingId}",
+        "definition": {
+          "entityName": "WaterReading",
+          "schema": {
+            "$ref": "#/backend/entities/WaterReading"
+          },
+          "description": "Stores water level readings for a specific river site. Includes denormalized 'riverSiteId' and 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "riverSiteId",
+              "description": "The unique identifier of the river site."
+            },
+            {
+              "name": "readingId",
+              "description": "The unique identifier of the water reading."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/river_sites/{riverSiteId}/alerts/{alertId}",
+        "definition": {
+          "entityName": "Alert",
+          "schema": {
+            "$ref": "#/backend/entities/Alert"
+          },
+          "description": "Stores alerts triggered for a specific river site. Includes denormalized 'riverSiteId' for authorization independence.",
+          "params": [
+            {
+              "name": "riverSiteId",
+              "description": "The unique identifier of the river site."
+            },
+            {
+              "name": "alertId",
+              "description": "The unique identifier of the alert."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_staff/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates staff role. Existence of document grants staff privileges. DBAC - Existence over Content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data is stored in `/users/{userId}`. River sites are stored in `/river_sites/{riverSiteId}`. Water readings, which are central to the application, are stored under `/river_sites/{riverSiteId}/readings/{readingId}` to facilitate efficient querying of readings for a specific site. The `userId` is duplicated in the water readings to avoid collection group queries. Alerts are stored similarly under `/river_sites/{riverSiteId}/alerts/{alertId}`. Staff roles are managed via the presence of a document in `/roles_staff/{userId}`. This structure enables the QAPs (Rules are not Filters) by segregating data with different access control requirements into distinct collections and subcollections.\n\nAuthorization Independence is achieved by denormalizing the `riverSiteId` and `userId` in the `WaterReading` and `Alert` collections. This eliminates the need for `get()` calls to parent documents to validate access, enabling atomic operations.\n\nThe use of path-based ownership for water readings ( `/river_sites/{riverSiteId}/readings/{readingId}`) ensures clear ownership and simplifies security rules."
+  }
+}

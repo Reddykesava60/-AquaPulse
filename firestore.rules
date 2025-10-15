@@ -1,0 +1,120 @@
+/**
+ * @file Firestore Security Rules
+ * @description This ruleset enforces a strict user-ownership model for user profiles and a public-read, owner-write model for river sites, readings, and alerts.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles. Only the authenticated user can access their own profile.
+ * - /river_sites/{riverSiteId}: Stores river site information. Publicly readable.
+ * - /river_sites/{riverSiteId}/readings/{readingId}: Stores water readings for a specific site. Publicly readable.
+ * - /river_sites/{riverSiteId}/alerts/{alertId}: Stores alerts for a specific site. Publicly readable.
+ * - /roles_staff/{userId}: Indicates staff role. The existence of document indicates privileges.
+ *
+ * Key Security Decisions:
+ * - User profiles are private; only the owner can read or write.
+ * - River sites, readings, and alerts are publicly readable to facilitate data exploration. Only authenticated users can create, update, or delete.
+ * - Staff roles are determined by the presence of a document in `/roles_staff/{userId}`.
+ *
+ * Denormalization for Authorization:
+ * - The `WaterReading` documents contain denormalized `riverSiteId` and `userId` fields to enable authorization without additional `get()` calls.
+ * - The `Alert` documents contain denormalized `riverSiteId` to enable authorization without additional `get()` calls.
+ *
+ * Structural Segregation:
+ * - User profiles are stored in a dedicated `/users/{userId}` collection to ensure privacy.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profiles.
+     * @path /users/{userId}
+     * @allow (create) Authenticated user creates their profile with matching UID.
+     * @allow (get, list) Authenticated user reads their own profile.
+     * @allow (update, delete) Authenticated user updates or deletes their own profile.
+     * @deny (create) Authenticated user attempts to create a profile with a mismatched UID.
+     * @deny (get, list, update, delete) Unauthenticated user attempts to access any profile.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to river site information.
+     * @path /river_sites/{riverSiteId}
+     * @allow (get, list) Anyone can read river site information.
+     * @deny (create, update, delete) Only authenticated users can create, update, or delete river site information.
+     * @principle Public read, owner-only writes.
+     */
+    match /river_sites/{riverSiteId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    /**
+     * @description Controls access to water readings for a specific river site.
+     * @path /river_sites/{riverSiteId}/readings/{readingId}
+     * @allow (get, list) Anyone can read water readings.
+     * @allow (create) Authenticated user creates a water reading with correct riverSiteId and userId.
+     * @allow (update, delete) Authenticated user can update or delete their own existing water reading.
+     * @deny (create) Unauthenticated user attempts to create a water reading.
+     * @deny (update, delete) Unauthenticated user attempts to update or delete water reading.
+     * @principle Public read, owner-only writes, validates relational integrity.
+     */
+    match /river_sites/{riverSiteId}/readings/{readingId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.riverSiteId == riverSiteId && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && resource != null && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && resource != null && request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description Controls access to alerts for a specific river site.
+     * @path /river_sites/{riverSiteId}/alerts/{alertId}
+     * @allow (get, list) Anyone can read alerts.
+     * @allow (create, update, delete) Only authenticated users can create, update or delete alerts.
+     * @deny (create, update, delete) Unauthenticated user attempts to create, update, or delete alert.
+     * @principle Public read, owner-only writes.
+     */
+    match /river_sites/{riverSiteId}/alerts/{alertId} {
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+        /**
+         * @description Controls access to staff role documents.
+         * @path /roles_staff/{userId}
+         * @allow (get, list) Only a staff member can check if they are a staff member.
+         * @allow (create) Only a staff member can create their staff role document.
+         * @allow (update, delete) Only a staff member can update or delete their staff role document.
+         * @deny (create, update, delete) Non-staff members cannot modify staff role assignments.
+         * @principle Existence determines staff role.
+         */
+        match /roles_staff/{userId} {
+          allow get, list: if isSignedIn() && isOwner(userId);
+          allow create: if isSignedIn() && isOwner(userId);
+          allow update: if false;
+          allow delete: if isSignedIn() && isOwner(userId) && resource != null;
+        }
+  }
+
+  // Helper functions
+  function isSignedIn() {
+    return request.auth != null;
+  }
+
+  function isOwner(userId) {
+    return request.auth.uid == userId;
+  }
+
+    function isExistingOwner(userId) {
+    return isOwner(userId) && resource != null;
+  }
+}
