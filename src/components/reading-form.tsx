@@ -1,7 +1,8 @@
+
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useEffect, useState, useRef, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { Camera, QrCode, MapPin, AlertTriangle, Ruler, Clock, Loader2, CheckCircle } from "lucide-react";
 
@@ -37,7 +38,7 @@ function SubmitButton() {
 }
 
 export default function ReadingForm() {
-  const [state, formAction] = useFormState(submitReading, initialState);
+  const [state, formAction] = useActionState(submitReading, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
