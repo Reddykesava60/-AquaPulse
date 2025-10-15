@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Header from "@/components/header";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
+import MobileFrame from "@/components/mobile-frame";
 
 export const metadata: Metadata = {
   title: "AquaMeasure",
@@ -30,10 +31,12 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          <div className="relative flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
+          <MobileFrame>
+            <div className="relative flex min-h-screen flex-col">
+              <Header />
+              <main className="flex-1">{children}</main>
+            </div>
+          </MobileFrame>
           <Toaster />
         </FirebaseClientProvider>
       </body>
