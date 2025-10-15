@@ -8,14 +8,14 @@ import { cn } from '@/lib/utils';
 
 // Represents the phone's home screen
 const PhoneHomeScreen = ({ onOpenApp }: { onOpenApp: () => void }) => (
-  <div className="w-full h-full bg-slate-800 flex flex-col p-8 items-start justify-between">
+  <div className="w-full h-full bg-slate-800 flex flex-col p-8 items-start justify-between bg-cover bg-center" style={{backgroundImage: "url('https://picsum.photos/seed/wallpaper/500/900')"}}>
     {/* App Grid */}
     <div className="grid grid-cols-4 gap-4">
       <button onClick={onOpenApp} className="flex flex-col items-center gap-2 text-white">
-        <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center shadow-lg">
           <Droplets className="w-10 h-10 text-white" />
         </div>
-        <span className="text-xs font-medium">Aqua Pulse</span>
+        <span className="text-xs font-medium text-shadow">Aqua Pulse</span>
       </button>
     </div>
     {/* Phone Dock */}
@@ -52,25 +52,23 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
 
   return (
     <div className="bg-gray-200 dark:bg-gray-800 flex items-center justify-center p-4 min-h-screen">
+      <style jsx global>{`
+        .text-shadow {
+          text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+      `}</style>
       <div className="relative mx-auto border-gray-800 dark:border-gray-900 bg-gray-800 dark:bg-gray-900 border-[14px] rounded-[2.5rem] h-[80vh] max-h-[900px] min-h-[600px] w-full max-w-[450px] shadow-xl">
         <div className="w-[148px] h-[18px] bg-gray-800 dark:bg-gray-900 top-0 rounded-b-[1rem] left-1/2 -translate-x-1/2 absolute"></div>
         <div className="h-[46px] w-[3px] bg-gray-800 dark:bg-gray-900 absolute -left-[17px] top-[124px] rounded-l-lg"></div>
         <div className="h-[46px] w-[3px] bg-gray-800 dark:bg-gray-900 absolute -left-[17px] top-[178px] rounded-l-lg"></div>
         <div className="h-[64px] w-[3px] bg-gray-800 dark:bg-gray-900 absolute -right-[17px] top-[142px] rounded-r-lg"></div>
         <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
-          <div className="w-full h-full overflow-y-auto">
+          <div className="w-full h-full overflow-y-auto relative">
             {appOpen ? (
                 <>
-                  {React.Children.map(children, (child) =>
-                    React.cloneElement(child as React.ReactElement<any>, {
-                      className: cn(
-                        (child as React.ReactElement<any>).props.className,
-                        'min-h-full'
-                      ),
-                    })
-                  )}
+                  {children}
                   {/* Fake phone home button overlay */}
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex justify-center items-center w-full">
                     <button onClick={handleCloseApp} className="w-24 h-1.5 bg-gray-400 rounded-full hover:bg-gray-200 transition-colors" title="Go to phone home screen"></button>
                   </div>
                 </>
