@@ -55,13 +55,14 @@ export default function MobileFrame({ children }: { children: React.ReactNode })
         <div className="rounded-[2rem] overflow-hidden w-full h-full bg-background">
           <div className="w-full h-full overflow-y-auto relative">
             {appOpen ? (
-                <>
-                  {children}
+                <div className="relative flex min-h-full flex-col">
+                  <Header />
+                  <main className="flex-1 flex flex-col">{children}</main>
                   {/* Fake phone home button overlay */}
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex justify-center items-center w-full">
                     <button onClick={handleCloseApp} className="w-24 h-1.5 bg-gray-400 rounded-full hover:bg-gray-200 transition-colors" title="Go to phone home screen"></button>
                   </div>
-                </>
+                </div>
             ) : (
                 <PhoneHomeScreen onOpenApp={handleOpenApp} />
             )}

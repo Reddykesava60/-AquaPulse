@@ -127,8 +127,8 @@ export default function Header() {
                 <span className="sr-only">Open Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left">
-              <div className="p-4">
+            <SheetContent side="left" className="p-0">
+              <div className="p-4 h-full flex flex-col">
                 <Link href="/" className="mb-8 flex items-center space-x-2" onClick={() => setIsMobileMenuOpen(false)}>
                   <Droplets className="h-6 w-6 text-primary" />
                   <span className="font-bold font-headline">Aqua Pulse</span>
@@ -149,7 +149,7 @@ export default function Header() {
                     </Link>
                   ))}
                 </nav>
-                <div className="absolute bottom-4 right-4 left-4">
+                <div className="mt-auto">
                   {user ? (
                       <Button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="w-full">
                         <LogOut className="mr-2 h-4 w-4" /> Logout
