@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -13,41 +14,51 @@ const readingSchema = z.object({
 });
 
 export async function submitReading(prevState: any, formData: FormData) {
-  const validatedFields = readingSchema.safeParse({
-    siteId: formData.get("siteId"),
-    waterLevel: formData.get("waterLevel"),
-    latitude: formData.get("latitude"),
-    longitude: formData.get("longitude"),
-    timestamp: formData.get("timestamp"),
-    image: formData.get("image"),
-  });
+  try {
+    const validatedFields = readingSchema.safeParse({
+      siteId: formData.get("siteId"),
+      waterLevel: formData.get("waterLevel"),
+      latitude: formData.get("latitude"),
+      longitude: formData.get("longitude"),
+      timestamp: formData.get("timestamp"),
+      image: formData.get("image"),
+    });
 
-  if (!validatedFields.success) {
+    if (!validatedFields.success) {
+      return {
+        message: "Invalid form data. Please check your inputs.",
+        errors: validatedFields.error.flatten().fieldErrors,
+        success: false,
+      };
+    }
+    
+    // Simulate database submission and image upload
+    console.log("Submitting reading to the database:", {
+      ...validatedFields.data,
+      image: {
+        name: validatedFields.data.image.name,
+        size: validatedFields.data.image.size,
+        type: validatedFields.data.image.type,
+      },
+    });
+    
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
+    console.log("Submission successful!");
+
+    revalidatePath("/dashboard");
+    
     return {
-      message: "Invalid form data. Please check your inputs.",
-      errors: validatedFields.error.flatten().fieldErrors,
+      message: `Successfully submitted reading for Site ID: ${validatedFields.data.siteId}.`,
+      success: true,
+      errors: {},
+    };
+  } catch (error) {
+    console.error("Submission failed:", error);
+    return {
+      message: "An unexpected error occurred on the server. Please try again.",
       success: false,
+      errors: {},
     };
   }
-  
-  // Simulate database submission and image upload
-  console.log("Submitting reading to the database:", {
-    ...validatedFields.data,
-    image: {
-      name: validatedFields.data.image.name,
-      size: validatedFields.data.image.size,
-      type: validatedFields.data.image.type,
-    },
-  });
-  
-  await new Promise(resolve => setTimeout(resolve, 1500));
-
-  console.log("Submission successful!");
-
-  revalidatePath("/dashboard");
-  
-  return {
-    message: `Successfully submitted reading for Site ID: ${validatedFields.data.siteId}.`,
-    success: true,
-  };
 }
