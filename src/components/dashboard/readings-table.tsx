@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "../ui/input";
 import { Card, CardContent } from "../ui/card";
+import { cn } from "@/lib/utils";
 
 type ReadingsTableProps = {
   readings: WaterReading[];
